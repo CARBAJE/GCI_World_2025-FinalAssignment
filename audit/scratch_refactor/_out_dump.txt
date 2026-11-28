@@ -1,0 +1,111 @@
+########## OUT 13
+         column_count
+dtype                
+float64            69
+str                21
+int64              10
+<Figure size 1000x400 with 2 Axes>
+Numeric columns: 79; non-numeric columns: 21
+Interpretation: the source files contain 100,000 rows each and the verified one-to-one join retained all 100,000 customers. The training target is close to balanced (49.6% churn); confirm that this prevalence reflects the intended deployment population.
+
+########## OUT 15
+                  missing_percent
+numbcars                    49.37
+dwllsize                    38.31
+HHstatin                    37.92
+ownrent                     33.71
+dwlltype                    31.91
+lor                         30.19
+income                      25.44
+adults                      23.02
+infobase                    22.08
+hnd_webcap                  10.19
+prizm_social_one             7.39
+avg6mou                      2.84
+avg6qty                      2.84
+avg6rev                      2.84
+truck                        1.73
+             missing_percent
+avg6mou                 2.84
+avg6rev                 2.84
+change_mou              0.89
+change_rev              0.89
+ovrmou_Mean             0.36
+totmrc_Mean             0.36
+roam_Mean               0.36
+ovrrev_Mean             0.36
+rev_Mean                0.36
+mou_Mean                0.36
+<Figure size 800x600 with 1 Axes>
+Rows with any selected-feature missingness: 3,783 (3.8%)
+
+########## OUT 17
+<Figure size 1300x400 with 3 Axes>
+              count    mean     std      min     25%     50%     75%      99%  \
+eqpdays     59919.0  392.15  256.78     0.00  211.00  342.00  531.00  1165.00   
+rev_Mean    59777.0   58.80   47.30    -6.17   33.32   48.38   70.69   226.19   
+change_mou  59452.0  -14.41  288.56 -3406.50  -87.00   -6.50   63.25   745.50   
+
+                 max  
+eqpdays      1823.00  
+rev_Mean     3843.26  
+change_mou  31219.25  
+########## OUT 19
+<Figure size 1100x400 with 2 Axes>
+
+eqpdays: training-set quartile counts and churn rates
+
+                 count  churn_rate_percent
+eqpdays                                   
+(-0.001, 211.0]  15010                40.8
+(211.0, 342.0]   15094                46.6
+(342.0, 531.0]   14856                54.8
+(531.0, 1823.0]  14959                56.2
+
+change_mou: training-set quartile counts and churn rates
+
+                    count  churn_rate_percent
+change_mou                                   
+(-3406.501, -87.0]  14871                53.7
+(-87.0, -6.5]       14871                49.5
+(-6.5, 63.25]       14866                47.8
+(63.25, 31219.25]   14844                46.3
+########## OUT 21
+          customers  churn_rate  churn_rate_percent
+dualband                                           
+Y             43346    0.485281                48.5
+N             13928    0.542002                54.2
+T              2590    0.426255                42.6
+U               135    0.362963                36.3
+NaN               1    0.000000                 0.0
+<Figure size 700x400 with 1 Axes>
+########## OUT 33
+    partition  customers  churn_rate  churn_rate_percent
+0       train      60000    0.495617               49.56
+1  validation      20000    0.495650               49.56
+2        test      20000    0.495600               49.56
+Predictor count: 19
+Predictors: months, eqpdays, phones, models, rev_Mean, mou_Mean, totmrc_Mean, ovrmou_Mean, ovrrev_Mean, roam_Mean, change_mou, change_rev, drop_blk_Mean, attempt_Mean, custcare_Mean, avg3mou, avg6mou, avg3rev, avg6rev
+
+########## OUT 59
+                             precision_at_10_percent  roc_auc  \
+Logistic regression                            0.622    0.596   
+Histogram gradient boosting                    0.765    0.675   
+
+                             average_precision  
+Logistic regression                      0.575  
+Histogram gradient boosting              0.662  
+Selected model (validation precision@10%, ROC AUC tie-break): Histogram gradient boosting
+
+########## OUT 95
+                                              test_result
+selected_model                Histogram gradient boosting
+test_roc_auc                                     0.670798
+test_average_precision                           0.664146
+test_accuracy_at_0.5                              0.61695
+majority_baseline_accuracy                         0.5044
+test_precision_at_10_percent                        0.784
+test_recall_at_10_percent                        0.158192
+random_expected_precision                          0.4956
+precision_lift_vs_random                         1.581921
+Selected 2,000 of 20,000 held-out customers; 1,568 subsequently churned.

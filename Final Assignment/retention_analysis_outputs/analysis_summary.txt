@@ -1,0 +1,55 @@
+COMPANY A RETENTION ANALYSIS
+Client rows: 100,000; record rows: 100,000; matched rows: 100,000
+Churners: 49,562 of 100,000 (49.56%)
+Negative equipment ages converted to missing: 133
+Highest missing rates among model features:
+avg6mou        0.02839
+avg6rev        0.02839
+change_mou     0.00891
+change_rev     0.00891
+ovrmou_Mean    0.00357
+totmrc_Mean    0.00357
+
+Split: train 60,000, validation 20,000, test 20,000
+
+Training-set equipment-age quartiles (days):
+                     mean  count
+eqpdays                         
+(-0.001, 211.0]  0.408261  15010
+(211.0, 342.0]   0.466145  15094
+(342.0, 531.0]   0.547927  14856
+(531.0, 1823.0]  0.561869  14959
+Training mean equipment age: stayed 363.1 days; churned 421.7 days
+
+Validation results (choice based only on precision at top 10%):
+Logistic regression: precision@10%=0.622; ROC AUC=0.596; average precision=0.575
+Histogram gradient boosting: precision@10%=0.765; ROC AUC=0.675; average precision=0.662
+
+SELECTED MODEL: Histogram gradient boosting
+Test ROC AUC: 0.671
+Test average precision: 0.664
+Test accuracy at 0.5: 0.617
+Majority-class baseline accuracy: 0.504
+Test precision@10%: 0.784 (1,568/2,000)
+Test recall@10%: 0.158
+Random-selection expected precision: 0.496
+Precision lift vs random: 1.58x
+Mean monthly revenue of selected test churners, negative values clipped to zero: 51.62 billing units (1,543 observed)
+
+ILLUSTRATIVE SCENARIO (billing units; not a forecast)
+Assumptions: 100,000 eligible customers; 10,000 contacts; 30% contribution margin; 6 retained months; 2.00 cost per contact; no offer cost.
+Assumed fraction of would-be churners prevented | saves | net contribution
+2% | 157 | -5,430
+5% | 392 | 16,425
+10% | 784 | 52,849
+Break-even prevented fraction of selected would-be churners: 2.75%
+
+LIMITATIONS AND PILOT
+- Near-balanced labels may reflect sampling; population prevalence, geography, currency, and observation dates are not documented.
+- Confirm every predictor was available at scoring time and that 31-60-day outcomes are measured after all feature windows; validate on a later cohort.
+- Model risk is not treatment responsiveness. Randomize comparable high-risk customers to outreach or no outreach, then measure incremental churn reduction and net margin.
+- Define eligibility, consent, contact capacity, offer costs, fairness checks, monitoring, and stopping rules before deployment.
+- Quartile patterns are descriptive and do not establish that equipment upgrades cause retention.
+- Scenario assumes identical population mix, revenue and treatment effect; it excludes offer costs and does not compare the financial return of random outreach.
+- Sources: supplied Company A dataset overview and README; scikit-learn model and metric documentation: https://scikit-learn.org/stable/
+- Predictors exclude Customer_ID and personal demographic fields; that alone does not establish fairness.

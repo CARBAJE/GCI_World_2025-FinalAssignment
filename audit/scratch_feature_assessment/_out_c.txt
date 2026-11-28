@@ -1,0 +1,92 @@
+﻿################ CELL 69: 'ablation_rows = []\nprespecified_groups = [name for name in G'
+Pre-specified ablation groups: none
+Near-miss groups (post-hoc diagnostic only; cannot change any decision): ['D: + engineered candidates']
+
+  group                basis         feature_removed  precision_drop_mean  \
+0     D  post-hoc diagnostic       eqp_age_to_tenure               0.0033   
+1     D  post-hoc diagnostic       usage_trend_ratio               0.0091   
+2     D  post-hoc diagnostic  recurring_charge_share               0.0019   
+3     D  post-hoc diagnostic     revenue_instability               0.0044   
+
+   precision_drop_sd  drop_ci95_low_seed42  drop_ci95_high_seed42  \
+0             0.0079                0.0045                  0.026   
+1             0.0086                0.0022                  0.029   
+2             0.0069               -0.0010                  0.022   
+3             0.0049               -0.0008                  0.019   
+
+   ap_drop_mean  auc_drop_mean  max_abs_spearman_with_model_feature  \
+0        0.0014         0.0012                               0.8015   
+1        0.0025         0.0020                               0.3066   
+2        0.0020         0.0014                               0.6923   
+3        0.0002        -0.0001                               0.4275   
+
+   proxy_review_feature         retention_recommendation  
+0                 False  no meaningful incremental value  
+1                 False                           retain  
+2                 False  no meaningful incremental value  
+3                 False  no meaningful incremental value  
+Model fits used in total: 40 of 70
+
+################ CELL 72: 'def group_of(feature):\n    for name, members in GROUP_FEATUR'
+                       group  group_meets_criteria  \
+feature                                              
+hnd_price                  B                 False   
+uniqsubs                   B                 False   
+actvsubs                   B                 False   
+totrev                     B                 False   
+hnd_webcap                 C                 False   
+dualband                   C                 False   
+refurb_new                 C                 False   
+asl_flag                   C                 False   
+eqp_age_to_tenure          D                 False   
+usage_trend_ratio          D                 False   
+recurring_charge_share     D                 False   
+revenue_instability        D                 False   
+
+                                               ablation  proxy_review  \
+feature                                                                 
+hnd_price                                       not run          True   
+uniqsubs                                        not run         False   
+actvsubs                                        not run         False   
+totrev                                          not run         False   
+hnd_webcap                                      not run         False   
+dualband                                        not run         False   
+refurb_new                                      not run         False   
+asl_flag                                        not run          True   
+eqp_age_to_tenure       no meaningful incremental value         False   
+usage_trend_ratio                                retain         False   
+recurring_charge_share  no meaningful incremental value         False   
+revenue_instability     no meaningful incremental value         False   
+
+                        confirmed_leakage  timing_verified  \
+feature                                                      
+hnd_price                           False            False   
+uniqsubs                            False            False   
+actvsubs                            False            False   
+totrev                              False            False   
+hnd_webcap                          False            False   
+dualband                            False            False   
+refurb_new                          False            False   
+asl_flag                            False            False   
+eqp_age_to_tenure                   False            False   
+usage_trend_ratio                   False            False   
+recurring_charge_share              False            False   
+revenue_instability                 False            False   
+
+                                                                 decision  
+feature                                                                    
+hnd_price               Not adopted: group did not meet the pre-specif...  
+uniqsubs                Not adopted: group did not meet the pre-specif...  
+actvsubs                Not adopted: group did not meet the pre-specif...  
+totrev                  Not adopted: group did not meet the pre-specif...  
+hnd_webcap              Not adopted: group did not meet the pre-specif...  
+dualband                Not adopted: group did not meet the pre-specif...  
+refurb_new              Not adopted: group did not meet the pre-specif...  
+asl_flag                Not adopted: group did not meet the pre-specif...  
+eqp_age_to_tenure       Not adopted: group missed the seed-stability r...  
+usage_trend_ratio       Not adopted: group missed the seed-stability r...  
+recurring_charge_share  Not adopted: group missed the seed-stability r...  
+revenue_instability     Not adopted: group missed the seed-stability r...  
+Headline model: unchanged (validated 19-feature histogram gradient boosting). Held-out test labels were not used in Sections 6-7.
+Any adopted feature is an EXPERIMENTAL CANDIDATE only; replacing the headline model requires explicit approval.
+

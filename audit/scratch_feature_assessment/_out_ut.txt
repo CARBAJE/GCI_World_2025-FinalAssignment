@@ -1,0 +1,217 @@
+﻿################ CELL 76: 'ratio = train_fa["usage_trend_ratio"]\navg3, avg6 = train_fa['
+                                                percent of training customers
+avg3mou missing                                                         0.000
+avg6mou missing                                                         2.867
+avg6mou == 0 (zero denominator)                                         0.683
+avg6mou < 0                                                             0.000
+avg3mou == 0 and avg6mou > 0 (ratio exactly 0)                          1.007
+ratio undefined (avg6mou missing or <= 0)                               3.550
+       usage_trend_ratio
+count         57870.0000
+mean              0.9978
+std               0.2925
+min               0.0000
+0.1%              0.0000
+1%                0.0000
+5%                0.4824
+25%               0.8640
+50%               1.0128
+75%               1.1566
+95%               1.4356
+99%               1.7500
+99.9%             2.0000
+max               3.0000
+Extreme ratios: > 1.5: 1991 customers (3.318%); > 2: 29 customers (0.048%); > 2.5: 3 customers (0.005%); maximum 3.00. Nested three- and six-month windows would cap the ratio at 2; the windows are undocumented.
+Potentially inactive or undefined (avg3mou == 0 or ratio undefined): 2,734 customers (4.56%), training churn 53.4% versus 49.4% for the rest.
+
+               size   rate    low   high
+band                                    
+0               604  0.755  0.719  0.788
+(0, 0.5]       2525  0.617  0.598  0.636
+(0.5, 0.8]     7598  0.536  0.524  0.547
+(0.8, 0.95]   11097  0.477  0.467  0.486
+(0.95, 1.05]  11276  0.473  0.464  0.482
+(1.05, 1.25]  16441  0.478  0.470  0.485
+(1.25, 2]      8300  0.500  0.490  0.511
+> 2              29  0.586  0.407  0.745
+  avg6mou_quintile      n  ratio_auc_vs_churn
+0            1-132  11576               0.461
+1          132-279  11584               0.479
+2          279-474  11574               0.477
+3          474-816  11589               0.485
+4         816-7217  11547               0.485
+Univariate ROC AUC of the ratio against churn (training): 0.477 (0.5 = no association; below 0.5 = lower ratio, more churn).
+Largest rank correlations with validated features: ovrmou_Mean +0.31, ovrrev_Mean +0.31, avg3mou +0.27, mou_Mean +0.26
+
+[figure]
+################ CELL 79: 'from scipy import stats\nfrom sklearn.model_selection import '
+Folds: 25 (5 repeats x 5); each fold trains on 48,000 and scores 12,000 customers; every customer is held out once per repeat.
+Placebo checks passed for every fold and part: identical value distribution and missing count; AUC against churn between 0.493 and 0.513 (0.5 = no relation); |Spearman| with the original ratio at most 0.024.
+Planned model fits: 100 of 110 permitted.
+
+################ CELL 80: 'def cv_metrics(y_true, scores):\n    capacity = top_capacity_'
+Model fits used in Section 7.5: 100 of 110 permitted (no validation or test customers used).
+
+                               features  precision_at_10_mean  \
+A: validated 19 features             19                0.7512   
+B: + usage_trend_ratio               20                0.7515   
+C: + four engineered features        23                0.7540   
+N: + permuted ratio (placebo)        20                0.7507   
+
+                               precision_at_10_sd  recall_at_10_mean  \
+A: validated 19 features                   0.0108             0.1516   
+B: + usage_trend_ratio                     0.0124             0.1516   
+C: + four engineered features              0.0116             0.1521   
+N: + permuted ratio (placebo)              0.0104             0.1515   
+
+                               average_precision_mean  roc_auc_mean  \
+A: validated 19 features                       0.6529        0.6661   
+B: + usage_trend_ratio                         0.6535        0.6665   
+C: + four engineered features                  0.6546        0.6675   
+N: + permuted ratio (placebo)                  0.6519        0.6653   
+
+                               fit_seconds_mean  model_inputs  \
+A: validated 19 features                 1.8696            32   
+B: + usage_trend_ratio                   1.8361            34   
+C: + four engineered features            1.9357            40   
+N: + permuted ratio (placebo)            1.7023            34   
+
+                               boosting_iterations_mean  
+A: validated 19 features                         128.16  
+B: + usage_trend_ratio                           127.04  
+C: + four engineered features                    121.04  
+N: + permuted ratio (placebo)                    114.48  
+option                         A       B       C       N
+repeat (mean of 5 folds)                                
+0                         0.7480  0.7490  0.7577  0.7537
+1                         0.7487  0.7543  0.7523  0.7507
+2                         0.7535  0.7545  0.7528  0.7485
+3                         0.7513  0.7468  0.7507  0.7547
+4                         0.7545  0.7528  0.7567  0.7460
+################ CELL 83: 'def fold_values(metric):\n    return cv_results.pivot(index="'
+            mean_delta_precision  sd_fold_delta  pooled_delta  boot_low  \
+comparison                                                                
+B - A                     0.0003         0.0076        0.0003   -0.0044   
+C - A                     0.0028         0.0085        0.0028   -0.0019   
+N - A                    -0.0005         0.0069       -0.0003   -0.0030   
+C - B                     0.0025         0.0085        0.0025   -0.0013   
+B - N                     0.0008         0.0101        0.0005   -0.0049   
+
+            boot_high  corrected_low  corrected_high  repeats_positive  \
+comparison                                                               
+B - A          0.0051        -0.0081          0.0087                 3   
+C - A          0.0079        -0.0066          0.0123                 3   
+N - A          0.0027        -0.0082          0.0072                 3   
+C - B          0.0058        -0.0070          0.0120                 3   
+B - N          0.0054        -0.0104          0.0120                 3   
+
+            folds_positive_share  delta_recall  delta_ap  delta_auc  \
+comparison                                                            
+B - A                       0.56        0.0001    0.0006     0.0004   
+C - A                       0.64        0.0006    0.0017     0.0014   
+N - A                       0.52       -0.0001   -0.0010    -0.0009   
+C - B                       0.68        0.0005    0.0011     0.0010   
+B - N                       0.44        0.0002    0.0016     0.0013   
+
+            stratum_delta  stratum_boot_low  stratum_boot_high  
+comparison                                                      
+B - A              0.0010           -0.0047             0.0060  
+C - A              0.0002           -0.0052             0.0060  
+N - A              0.0003           -0.0027             0.0031  
+C - B             -0.0008           -0.0043             0.0034  
+B - N              0.0008           -0.0048             0.0059  
+Per-repeat mean change in precision@10% (five repeats):
+comparison
+B - A    +0.0010 +0.0057 +0.0010 -0.0045 -0.0017
+C - A    +0.0097 +0.0037 -0.0007 -0.0007 +0.0022
+N - A    +0.0057 +0.0020 -0.0050 +0.0033 -0.0085
+C - B    +0.0087 -0.0020 -0.0017 +0.0038 +0.0038
+B - N    -0.0047 +0.0037 +0.0060 -0.0078 +0.0068
+Stratum diagnostic: evaluation excludes 2,734 potentially inactive or undefined customers (4.56%); the models are still trained on all customers.
+
+   1 mean gain >= 0.010  2 bootstrap lower bound > 0  \
+B                 False                        False   
+C                 False                        False   
+N                 False                        False   
+
+   3 positive in >= 4 of 5 repeats  4 positive in >= 60% of folds  \
+B                            False                          False   
+C                            False                           True   
+N                            False                          False   
+
+   5 AP and ROC AUC not lower by > 0.002  \
+B                                   True   
+C                                   True   
+N                                   True   
+
+   6 positive after excluding potentially inactive  \
+B                                             True   
+C                                             True   
+N                                             True   
+
+   7 quality gate passed, no confirmed leakage  meets_all  
+B                                         True      False  
+C                                         True      False  
+N                                         True      False  
+Option C preferred over B (additional gain >= 0.005 and bootstrap interval excludes zero): False (C - B = +0.0025; bootstrap interval -0.0013 to +0.0058)
+Negative control: placebo meets all criteria 1-6 (a false positive would be a warning): False
+
+################ CELL 90: 'def interval_text(row):\n    return (f"bootstrap {row[\'boot_l'
+OPTION                                                                                          A  \
+FEATURE SET                                                              A: validated 19 features   
+PRECISION@10%                                                                  0.7512 (SD 0.0108)   
+DELTA VS BASELINE                                                                             n/a   
+ROC-AUC                                                                                    0.6661   
+AVERAGE PRECISION                                                                          0.6529   
+RECALL@10%                                                                                 0.1516   
+UNCERTAINTY                                                                                   n/a   
+STABILITY                                                                                     n/a   
+COMPLEXITY                                         19.0 features, 32 model inputs, 1.87 s per fit   
+LEAKAGE RISK                                                Unverified feature timing (inherited)   
+DECISION                                                                          RETAIN BASELINE   
+JUSTIFICATION      Official headline model; no alternative is promoted without explicit approval.   
+
+OPTION                                                                                                                                                                    B  \
+FEATURE SET                                                                                                                                          B: + usage_trend_ratio   
+PRECISION@10%                                                                                                                                            0.7515 (SD 0.0124)   
+DELTA VS BASELINE                                                                                                                                                   +0.0003   
+ROC-AUC                                                                                                                                                              0.6665   
+AVERAGE PRECISION                                                                                                                                                    0.6535   
+RECALL@10%                                                                                                                                                           0.1516   
+UNCERTAINTY                                                                                                      bootstrap -0.0044 to +0.0051; corrected -0.0081 to +0.0087   
+STABILITY                                                                                                                             3/5 repeats and 56% of folds positive   
+COMPLEXITY                                                                                                                   20.0 features, 34 model inputs, 1.84 s per fit   
+LEAKAGE RISK                                                                                                       Unverified timing; zero-usage tail may be inactive lines   
+DECISION                                                                                                                                    REQUIRES INDEPENDENT VALIDATION   
+JUSTIFICATION      mean change +0.0003; criteria not met: 1 mean gain >= 0.010; 2 bootstrap lower bound > 0; 3 positive in >= 4 of 5 repeats; 4 positive in >= 60% of folds   
+
+OPTION                                                                                                                                                                              C  \
+FEATURE SET                                                                                                                                             C: + four engineered features   
+PRECISION@10%                                                                                                                                                      0.7540 (SD 0.0116)   
+DELTA VS BASELINE                                                                                                                                                             +0.0028   
+ROC-AUC                                                                                                                                                                        0.6675   
+AVERAGE PRECISION                                                                                                                                                              0.6546   
+RECALL@10%                                                                                                                                                                     0.1521   
+UNCERTAINTY                                                                                                                bootstrap -0.0019 to +0.0079; corrected -0.0066 to +0.0123   
+STABILITY                                                                                                                                       3/5 repeats and 64% of folds positive   
+COMPLEXITY                                                                                                                             23.0 features, 40 model inputs, 1.94 s per fit   
+LEAKAGE RISK                                                                                                                                   Unverified timing for all added fields   
+DECISION                                                                                                                                              REQUIRES INDEPENDENT VALIDATION   
+JUSTIFICATION      mean change +0.0028; criteria not met: 1 mean gain >= 0.010; 2 bootstrap lower bound > 0; 3 positive in >= 4 of 5 repeats; C - B +0.0025 (preferred over B: False)   
+
+OPTION                                                                      N  
+FEATURE SET                                     N: + permuted ratio (placebo)  
+PRECISION@10%                                              0.7507 (SD 0.0104)  
+DELTA VS BASELINE                                                     -0.0005  
+ROC-AUC                                                                0.6653  
+AVERAGE PRECISION                                                      0.6519  
+RECALL@10%                                                             0.1515  
+UNCERTAINTY        bootstrap -0.0030 to +0.0027; corrected -0.0082 to +0.0072  
+STABILITY                               3/5 repeats and 52% of folds positive  
+COMPLEXITY                     20.0 features, 34 model inputs, 1.70 s per fit  
+LEAKAGE RISK                                                    None (random)  
+DECISION                                    REFERENCE ONLY (negative control)  
+JUSTIFICATION                 mean change -0.0005; passes criteria 1-6: False  
+Headline model: unchanged (validated 19-feature histogram gradient boosting). No option is promoted; any improved option is an EXPERIMENTAL CANDIDATE.
+Model fits used in Section 7.5: 100 of 110; validation and held-out test customers were not used.
+

@@ -1,0 +1,579 @@
+%% ============================================================================
+%% Prioritizing Customer Retention at Company A: A Risk-Based Outreach Proposal
+%% LaTeX Beamer source (pdfLaTeX). Specification: beamer_presentation_blueprint.md
+%%
+%% STATUS: written without access to a LaTeX installation. It has NOT been
+%% compiled and the rendered PDF has NOT been inspected. See README.md.
+%%
+%% Layout summary: 16:9 (160 x 90 mm), 10 mm side margins, one frame = one slide,
+%% exactly 15 frames, no agenda / divider / appendix frames.
+%% ============================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+%% ---------------------------------------------------------------- packages --
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}      % Latin Modern: one family for text and (via amsmath) math
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{hyperref}     % beamer loads it already; \url and PDF metadata only
+\hypersetup{hidelinks,pdftitle={Prioritizing Customer Retention at Company A}}
+
+%% ------------------------------------------------------------------ palette --
+\definecolor{navy}{HTML}{1F3A5F}        % primary: titles, key numbers
+\definecolor{steel}{HTML}{477D95}       % secondary: data (same blue as the figures)
+\definecolor{accent}{HTML}{DB8850}      % muted orange: one use per slide at most
+\definecolor{accentdark}{HTML}{9A5420}  % darker orange for small text (contrast)
+\definecolor{charcoal}{HTML}{2B2F36}    % body text
+\definecolor{slate}{HTML}{5B6470}       % secondary text
+\definecolor{rulegrey}{HTML}{E3E6EA}    % rules and light fills
+
+%% -------------------------------------------------------------- page set-up --
+\setbeamersize{text margin left=10mm,text margin right=10mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{frametitle}{}        % titles are set by \slidehead (see below)
+\setbeamercolor{normal text}{fg=charcoal,bg=white}
+\setbeamerfont{normal text}{size=\small}
+\usefonttheme{professionalfonts}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+%% --------------------------------------------------------------- citations --
+% Reference numbers follow the list on slide 15 and the keys of references.bib.
+\newcommand{\citeset}[2]{\expandafter\gdef\csname cit@#1\endcsname{#2}}
+\citeset{companya_overview}{1}
+\citeset{bls_cpi_wireless}{2}
+\citeset{pedregosa2011}{3}
+\citeset{sklearn_hgb}{4}
+\citeset{efron1993}{5}
+\citeset{nadeau2003}{6}
+\citeset{wilson1927}{7}
+\citeset{fleiss2003}{8}
+\citeset{ai_chat_history}{9}
+\newcommand{\cit}[1]{\textcolor{slate}{[\csname cit@#1\endcsname]}}
+\newcommand{\cits}[2]{\textcolor{slate}{[\csname cit@#1\endcsname, \csname cit@#2\endcsname]}}
+
+%% -------------------------------------------------------- reusable commands --
+\newcommand{\mn}{$-$}                                   % minus sign in running text
+\newcommand{\pa}{Precision@10\%}                        % primary metric
+\newcommand{\placeholder}[1]{\textcolor{accentdark}{\textbf{[#1]}}} % unresolved item
+\newcommand{\execline}[1]{{\par\vspace{1mm}\fontsize{8.5}{10}\selectfont\itshape\color{slate}#1\par}}
+\newcommand{\srcnote}[1]{{\par\vspace{0.8mm}\fontsize{8}{9.2}\selectfont\color{slate}#1\par}}
+\newcommand{\figcap}[1]{{\par\fontsize{8}{9}\selectfont\color{slate}\centering #1\par}}
+\newcommand{\figfile}[2]{\includegraphics[width=#2]{figures/#1}} % exported at exactly this width
+\newcommand{\secthead}[1]{{\bfseries\color{navy}#1}}
+\newcommand{\dense}{\fontsize{8.5}{10}\selectfont\raggedright}   % dense explanatory paragraphs
+\newcommand{\coltext}{\footnotesize\raggedright}                % narrow text columns
+
+% Compact bullet list (plain LaTeX list: keeps the surrounding font size).
+\newenvironment{points}{%
+  \begin{list}{\textcolor{navy}{\raisebox{0.2ex}{\scriptsize$\bullet$}}}{%
+    \setlength{\leftmargin}{1.1em}\setlength{\labelwidth}{0.9em}\setlength{\labelsep}{0.25em}%
+    \setlength{\itemsep}{1.6pt}\setlength{\parsep}{0pt}\setlength{\topsep}{0pt}%
+    \setlength{\partopsep}{0pt}\setlength{\parskip}{0pt}}}{\end{list}}
+
+%% ----------------------------------------------------- TikZ and tag styles --
+\tikzset{
+  flow/.style={draw=navy, rounded corners=2pt, fill=white, align=center, inner sep=2pt,
+               font=\fontsize{8.5}{10}\selectfont, text=charcoal, minimum height=10.5mm,
+               text width=27.5mm},
+  flowdark/.style={flow, fill=navy, text=white},
+  flowacc/.style={flow, draw=accent, line width=0.9pt},
+  wide/.style={text width=56mm, minimum height=9mm},
+  arrow/.style={-{Stealth[length=1.8mm]}, draw=slate, line width=0.6pt},
+  tagbase/.style={rounded corners=1.5pt, inner xsep=3pt, inner ysep=1.5pt,
+                  font=\fontsize{8}{9}\selectfont\bfseries},
+  obsstyle/.style={tagbase, draw=steel, fill=steel, text=white},
+  valstyle/.style={tagbase, draw=navy, fill=navy, text=white},
+  assstyle/.style={tagbase, draw=accent, fill=white, text=accentdark},
+  unvstyle/.style={tagbase, draw=slate, fill=white, text=slate}
+}
+% Evidence labels (blueprint Section 3.4): what kind of evidence a statement is.
+\newcommand{\tagobs}{\tikz[baseline=(n.base)]\node[obsstyle](n){OBSERVED};}
+\newcommand{\tagval}{\tikz[baseline=(n.base)]\node[valstyle](n){VALIDATED};}
+\newcommand{\tagass}{\tikz[baseline=(n.base)]\node[assstyle](n){ASSUMED};}
+\newcommand{\tagunv}{\tikz[baseline=(n.base)]\node[unvstyle](n){UNVERIFIED};}
+
+% Evidence strip for the model-selection slides; argument = highlighted tier (1..4).
+\newcommand{\stripitem}[3]{\ifnum#1=#2 \textcolor{navy}{\textbf{#3}}\else\textcolor{slate}{#3}\fi}
+\newcommand{\evstrip}[1]{{\fontsize{8}{9}\selectfont
+  \stripitem{#1}{1}{Exploratory}~$\rightarrow$~\stripitem{#1}{2}{Validation}~$\rightarrow$~%
+  \stripitem{#1}{3}{Cross-validation}~$\rightarrow$~\stripitem{#1}{4}{Held-out test}}}
+
+%% ------------------------------------------------ slide frame: title, footer --
+% \slidemeta{stage}{source tag}{evidence strip}{evidence tags} is called before each frame.
+\newcounter{stage}
+\newcommand{\slidemeta}[4]{%
+  \setcounter{stage}{#1}\gdef\slidesource{#2}\gdef\slidestrip{#3}\gdef\slidetags{#4}}
+\gdef\slidesource{}\gdef\slidestrip{}\gdef\slidetags{}
+
+% Title block (two lines at most), thin rule and the evidence row.
+\newcommand{\slidehead}[1]{%
+  \vspace*{2.5mm}%
+  \parbox[t][11.5mm][t]{\textwidth}{\raggedright\color{navy}\bfseries\fontsize{15}{16.5}\selectfont #1}\par
+  \vspace{0.5mm}{\color{rulegrey}\rule{\textwidth}{0.7pt}}\par\vspace{0.3mm}%
+  \parbox[c][4.2mm][c]{\textwidth}{\slidestrip\hfill\slidetags}\par}
+
+% Footer: source tag (left), five-stage tracker (centre), slide number (right).
+\newcommand{\trackseg}[2]{%
+  \ifnum\value{stage}=#1
+    \parbox[t]{15mm}{\centering\textcolor{navy}{\rule{13.5mm}{1.4pt}}\\[-0.3mm]%
+      {\fontsize{8}{9}\selectfont\bfseries\color{navy}#2}}%
+  \else
+    \parbox[t]{15mm}{\centering\textcolor{rulegrey}{\rule{13.5mm}{1.4pt}}\\[-0.3mm]%
+      {\fontsize{8}{9}\selectfont\color{slate}#2}}%
+  \fi}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox to \paperwidth{%
+    \hspace*{10mm}%
+    \parbox[c][8mm][c]{44mm}{\raggedright\fontsize{8}{9}\selectfont\color{slate}\slidesource}%
+    \hfill
+    \parbox[c][8mm][c]{80mm}{\centering
+      \trackseg{1}{Context}\hspace{0.8mm}\trackseg{2}{Data}\hspace{0.8mm}\trackseg{3}{Models}%
+      \hspace{0.8mm}\trackseg{4}{Evaluation}\hspace{0.8mm}\trackseg{5}{Business}}%
+    \hfill
+    \parbox[c][8mm][c]{14mm}{\raggedleft\fontsize{8}{9}\selectfont\color{slate}\insertframenumber\,/\,15}%
+    \hspace*{10mm}}%
+  \vskip 0.5mm}
+
+\begin{document}
+
+%% =========================================================== 1. Title slide ==
+\begin{frame}[plain,t]
+  \vspace*{13mm}
+  {\color{navy}\bfseries\fontsize{26}{30}\selectfont Prioritizing Customer Retention\\ at Company A\par}
+  \vspace{2.5mm}
+  {\color{steel}\rule{40mm}{1.2pt}}\par
+  \vspace{2.5mm}
+  {\color{navy}\fontsize{15}{18}\selectfont A Risk-Based Outreach Proposal\par}
+  \vspace{1.5mm}
+  {\color{slate}\fontsize{11}{13}\selectfont Churn prediction, model selection and a controlled-pilot recommendation\par}
+  \vspace{9mm}
+  {\fontsize{10}{12.5}\selectfont
+   \begin{tabular}{@{}ll@{}}
+     Author & \placeholder{AUTHOR NAME: to be supplied} \\
+     Omnicampus account & \placeholder{OMNICAMPUS ACCOUNT NAME: to be supplied} \\
+     Course & GCI World 2026 September, Final Assignment \\
+     Date & November 2026
+   \end{tabular}\par}
+  \vspace{7mm}
+  {\fontsize{10}{12}\selectfont\itshape\color{slate}All results come from a reproducible notebook; held-out data were used once.\par}
+\end{frame}
+\note{About 30 s. Introduce the client problem in one sentence and the structure: context, data, models, evaluation, business. Every result is labelled by its strength of evidence.}
+
+%% ================================================ 2. Business problem, target ==
+\slidemeta{1}{Source: notebook \S1, \S1.3, \S3}{}{\tagobs\,\tagass\,\tagunv}
+\begin{frame}[t]
+  \slidehead{Whom should Company A contact first? Churn risk can guide a capacity-limited effort}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \coltext
+      \begin{points}
+        \item \secthead{Problem.} A retention team can contact only part of the customer base; the working assumption is 10\% of customers \tagass
+        \item \secthead{Target.} \texttt{churn}: the customer left 31--60 days after an observation date \cit{companya_overview}.
+        \item \secthead{Why churn.} It is documented, binary and time-windowed. The data hold no offers, contact history, responses or margins, so offer response or lifetime value cannot be modelled.
+        \item \secthead{Data.} 100,000 customers; 49.56\% carry the churn label in this extract \tagobs\ (representativeness unverified \tagunv).
+      \end{points}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[flow,wide] (q) {\textbf{Question}\\Whom should we contact first?};
+        \node[flow,wide,below=3.5mm of q] (d) {\textbf{Decision}\\A ranked list of customers, not an automatic offer};
+        \node[flow,wide,below=3.5mm of d] (m) {\textbf{Metric}\\Precision@10\%: of the customers contacted, the share who actually churn};
+        \draw[arrow] (q)--(d);
+        \draw[arrow] (d)--(m);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{1.5mm}
+  {\fontsize{8}{9.5}\selectfont\color{slate}\textbf{How to read the tags:} \tagobs\ measured in the data \;\tagval\ supported by model evaluation \;\tagass\ hypothetical scenario input \;\tagunv\ needs further evidence\par}
+\end{frame}
+\note{About 60 s. Prediction ranks risk; it does not tell us who is persuadable. A 49.6\% churn prevalence is unusual and may reflect sampling, so do not extrapolate absolute rates.}
+
+%% ============================================================ 3. Market context ==
+\slidemeta{1}{Source: notebook \S1.1--1.2}{}{\tagobs\,\tagunv}
+\begin{frame}[t]
+  \slidehead{US wireless prices fell 14.9\% in a decade and have recently risen: context, not a cause}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{8.5cm}
+      \figfile{F01_bls_wireless_cpi.pdf}{8.4cm}
+    \end{column}
+    \begin{column}{5.4cm}
+      \coltext
+      \begin{points}
+        \item \secthead{Shows.} Price index 55.850 (Jan 2016) to 47.525 (Oct 2026), \mn14.9\%; lowest 44.678 (Jun 2026); 12-month change +3.0\% in Oct 2026 versus \mn2.1\% a year earlier.
+        \item \secthead{Suggests.} A step-like decline with a partial reversal: background on price competition only.
+        \item \secthead{Cannot show.} A US national series; Company A's geography is unverified; it is not linked to any customer; no causal claim.
+      \end{points}
+    \end{column}
+  \end{columns}
+  \srcnote{Source: U.S. Bureau of Labor Statistics, CPI-U wireless telephone services, series CUUR0000SEED03, via the BLS Public Data API, retrieved 2026-11-27 \cit{bls_cpi_wireless}. Reuse terms unverified. No market-size or growth data were obtained.}
+\end{frame}
+\note{About 60 s. State plainly that market size, growth and competition data were not obtained; this slide is context only. Do not suggest that prices drive churn.}
+
+%% ====================================================== 4. Data and workflow ==
+\slidemeta{2}{Source: notebook \S3, \S5, \S6.8, \S7}{}{\tagobs\,\tagunv}
+\begin{frame}[t]
+  \slidehead{A reproducible workflow keeps the held-out data untouched until the final evaluation}
+  \centering
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    % Two rows of four steps; coordinates in mm, step 36.7 mm.
+    \node[flow]    (a1) at (14.65,0) {\textbf{1} Data: 2 tables,\\100,000 customers};
+    \node[flow]    (a2) at (51.35,0) {\textbf{2} Stratified split\\60/20/20, seed 42};
+    \node[flow]    (a3) at (88.05,0) {\textbf{3} EDA + cleaning\\(training only)};
+    \node[flow]    (a4) at (124.75,0) {\textbf{4} Feature screening\\and testing};
+    \node[flow]    (b1) at (14.65,-15.5) {\textbf{5} Model selection\\(validation set)};
+    \node[flow]    (b2) at (51.35,-15.5) {\textbf{6} Repeated CV\\(training only)};
+    \node[flowdark](b3) at (88.05,-15.5) {\textbf{7} Held-out test\\(used once)};
+    \node[flow]    (b4) at (124.75,-15.5) {\textbf{8} Business analysis\\and pilot design};
+    \draw[arrow] (a1)--(a2);  \draw[arrow] (a2)--(a3);  \draw[arrow] (a3)--(a4);
+    \draw[arrow] (b1)--(b2);  \draw[arrow] (b2)--(b3);  \draw[arrow] (b3)--(b4);
+    \draw[arrow] (a4.south) -- ++(0,-2.5mm) -| (b1.north);
+  \end{tikzpicture}
+  \par\vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \coltext
+      \renewcommand{\arraystretch}{1.12}
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        Customers & 100,000 \\
+        Source tables & 2, joined one-to-one \\
+        Predictor columns & 98 \\
+        Baseline features & 19 \\
+        Partitions (seed 42) & 60,000 / 20,000 / 20,000 \\
+        Churn rate, each partition & 49.56\% \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \coltext
+      \secthead{Known data limits} \cit{companya_overview}
+      \begin{points}
+        \item The observation date and feature windows are undocumented.
+        \item Three columns are documented only as ``NaN''.
+        \item Company A is anonymous; its geography is unverified.
+        \item Test-partition labels are not used in steps 1--6.
+      \end{points}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{About 60 s. Walk through the chain. The test partition is touched only in step 7; all outcome-informed exploration uses training data.}
+
+%% ================================================================== 5. EDA ==
+\slidemeta{2}{Source: notebook \S4.4, \S4.7}{}{\tagobs}
+\begin{frame}[t]
+  \slidehead{Older equipment and declining usage go with higher churn, but no single signal is strong}
+  \centering
+  \figfile{F05_churn_by_quartile.pdf}{14cm}
+  \par\vspace{1.5mm}
+  \dense
+  Churn rises from 40.8\% to 56.2\% across equipment-age quartiles and falls from 53.7\% to 46.3\% across usage-change quartiles. The strongest single signal, equipment age, has a univariate AUC of 0.575 (0.5 = no association). These are associations: a hint for designing outreach, not evidence that replacing a handset reduces churn.
+  \execline{Quartile = one quarter of customers, ordered from the lowest to the highest value (training partition).}
+\end{frame}
+\note{About 60 s. Emphasize the word ``associated''. Mean equipment age is 421.7 days for churners versus 363.1 for stayers. The usage-change gradient is weaker partly because the variable definition is undocumented.}
+
+%% ========================================== 6. Missingness and preprocessing ==
+\slidemeta{2}{Source: notebook \S4.2, \S5, \S6.2--6.3}{}{\tagobs\,\tagunv}
+\begin{frame}[t]
+  \slidehead{Missing values carry signal; the 19-feature baseline is workable, not proven optimal}
+  \centering
+  \figfile{F10_missingness.pdf}{14cm}
+  \par\vspace{1mm}
+  \dense
+  \begin{points}
+    \item Churn is 59.0\% when \texttt{hnd\_webcap} is missing (10.2\% of customers; Wilson 95\% interval 57.7--60.2\% \cit{wilson1927}) and 75.5\% for the \texttt{change\_mou} block (n = 548), against 49.6\% overall.
+    \item Median imputation plus missingness indicators (training data only); 133 invalid negative equipment ages set to missing.
+    \item Of 98 predictor columns, 23 sensitive or proxy columns are excluded and not analysed and 75 are screened; the 19-feature baseline was inherited, not proven optimal.
+  \end{points}
+\end{frame}
+\note{About 75 s. Explain why the sensitive columns were excluded and not analysed. Missing usage records may be lines that are already inactive (unverified). 60 numeric pairs are highly correlated (absolute correlation at least 0.90) and 12 of the 19 baseline features sit in such groups; they are kept because tree models tolerate redundancy. A Wilson interval is the usual uncertainty range for a percentage.}
+
+%% ================================================ 7. Logistic regression vs HGB ==
+\slidemeta{3}{Source: notebook \S7}{}{\tagval}
+\begin{frame}[t]
+  \slidehead{Gradient boosting ranks churners better than a linear benchmark at contact capacity}
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Model (validation partition) & \pa & ROC AUC & Average precision \\
+    \midrule
+    Logistic regression & 0.622 & 0.596 & 0.575 \\
+    \textbf{Histogram gradient boosting (selected)} & \textbf{0.765} & 0.675 & 0.662 \\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{2.5mm}
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \tikzset{pipe/.style={flow, text width=21mm, minimum height=11mm}}
+    \node[pipe] (p1) at (12.2,0) {Raw features};
+    \node[pipe] (p2) at (38.4,0) {Imputation + missingness flags};
+    \node[pipe, draw=navy, line width=0.9pt] (p3) at (64.6,0) {Histogram gradient boosting};
+    \node[pipe] (p4) at (90.8,0) {Risk score};
+    \node[pipe] (p5) at (117.0,0) {Top 10\% contact list};
+    \draw[arrow] (p1)--(p2); \draw[arrow] (p2)--(p3); \draw[arrow] (p3)--(p4); \draw[arrow] (p4)--(p5);
+  \end{tikzpicture}
+  \par\vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \coltext
+      \secthead{Why two models.} Logistic regression is transparent but linear and sensitive to skew. Histogram gradient boosting captures non-linear effects and interactions without feature scaling \cits{pedregosa2011}{sklearn_hgb}.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \coltext
+      \secthead{Selection rule, fixed in advance.} Highest validation \pa, ROC AUC as tie-break; no hyperparameter search (\texttt{max\_iter}=200, \texttt{max\_leaf\_nodes}=15, \texttt{l2\_regularization}=1.0, \texttt{random\_state}=42).
+    \end{column}
+  \end{columns}
+  \execline{\pa\ = of the 10\% of customers we would contact, the share who actually churn. One random split: this supports the choice for this task and sample, not general superiority.}
+\end{frame}
+\note{About 75 s. Say the model name, metric and score aloud. The selected model is refitted on training plus validation data before the held-out test. A ROC AUC of 0.60--0.68 means modest overall discrimination. Avoid ``better in general''.}
+
+%% ============================================== 8. Candidate feature groups ==
+\slidemeta{3}{Source: notebook \S6.8, \S7.2, \S7.4}{\evstrip{2}}{\tagval}
+\begin{frame}[t]
+  \slidehead{Twelve candidate features, tested under pre-specified rules: no group met every criterion}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{8.5cm}
+      \figfile{F16_feature_group_experiments.pdf}{8.4cm}
+    \end{column}
+    \begin{column}{5.4cm}
+      \coltext
+      \secthead{Rules fixed in advance}\\
+      Gain of at least $+0.010$ in \pa; bootstrap interval above zero \cit{efron1993}; gain in at least 4 of 5 seeds; no loss above 0.002 in average precision or ROC AUC; data-quality, leakage and privacy gates.
+      \par\vspace{1.5mm}
+      \renewcommand{\arraystretch}{1.1}
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}p{15.5mm}p{13mm}p{17mm}@{}}
+        \toprule
+        Group & Mean change & Seeds $\geq$ +0.010 \\
+        \midrule
+        Numerical & $+0.0015$ & 0 of 5 \\
+        Categorical & $+0.0020$ & 1 of 5 \\
+        Engineered & $+0.0100$ & 3 of 5 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \par\vspace{1.5mm}
+  \dense
+  \textbf{Candidates:} four numerical, four categorical and four engineered features (the engineered group is a near miss: $+0.0175$ in seed 42, bootstrap 95\% interval $+0.0032$ to $+0.0293$). \texttt{hnd\_price} and \texttt{asl\_flag} may proxy socioeconomic status. The same validation set was reused for every comparison: exploratory evidence, not independent confirmation.
+\end{frame}
+\note{About 75 s. The criteria were written before the experiments. Candidates: numerical hnd\_price, uniqsubs, actvsubs and totrev; categorical hnd\_webcap, dualband, refurb\_new and asl\_flag; engineered, four ratios. The engineered group is a near miss, not a failure: positive in 5 of 5 seeds, at least +0.010 in only 3; mean change is over seeds 42 to 46. The same 20,000 validation customers were reused, so these results are not independent confirmation. The notebook labels these groups B, C and D; they are relabelled here to avoid confusion with Options B, C and N on the next slides.}
+
+%% ============================================ 9. usage_trend_ratio, CV, placebo ==
+\slidemeta{3}{Source: notebook \S7.5}{\evstrip{3}}{\tagval\,\tagobs}
+\begin{frame}[t]
+  \slidehead{A promising \texttt{usage\_trend\_ratio} lead did not hold up in repeated cross-validation}
+  \centering
+  \figfile{F19_cv_paired_differences.pdf}{14cm}
+  \par\vspace{1mm}
+  \dense
+  \secthead{Hypothesis} (post hoc): \texttt{usage\_trend\_ratio} = avg3mou / avg6mou. \secthead{Test:} training-only 5$\times$5 repeated cross-validation; B adds the ratio, C four engineered features, N a permuted copy (placebo: a deliberately meaningless feature). \secthead{Result:} no measurable gain for B or C over A (0.7512); chance alone moved per-repeat \pa\ by \mn0.0085 to $+0.0057$. The 25 folds are not independent \cits{efron1993}{nadeau2003}.
+\end{frame}
+\note{About 90 s. The honest summary is ``not demonstrated'', not ``no effect''. The placebo is the key teaching point. Same sample and split; effects below about 0.005 cannot be detected. The ratio's univariate AUC is 0.477 and churn is 75.5\% at a ratio of 0. Interval methods: paired customer bootstrap and a corrected resampled interval; neither makes the folds independent.}
+
+%% ========================================================= 10. Decision table ==
+\slidemeta{3}{Source: notebook \S7.5.9, \S7.6}{\evstrip{3}}{\tagval}
+\begin{frame}[t]
+  \slidehead{Baseline retained: extra features did not demonstrate sufficient incremental value}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.1}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular*}{\textwidth}{@{}c@{\extracolsep{\fill}}p{31mm}p{19mm}p{33mm}p{35mm}@{}}
+    \toprule
+    Option & Added features (inputs) & CV \pa & Change vs A (95\% bootstrap) & Decision \\
+    \midrule
+    A & None: 19 features (32) & 0.7512 & --- & \textbf{Retained as headline model} \\
+    B & \texttt{usage\_trend\_ratio} (34) & 0.7515 & $+0.0003$ ($-0.0044$ to $+0.0051$) & Not adopted: benefit not demonstrated \\
+    C & Four engineered features (40) & 0.7540 & $+0.0028$ ($-0.0019$ to $+0.0079$) & Not adopted: small gain, criteria not met \\
+    N & Permuted placebo (34) & 0.7507 & $-0.0005$ ($-0.0030$ to $+0.0027$) & Negative control \\
+    \bottomrule
+  \end{tabular*}
+  \par\vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \coltext
+      \begin{points}
+        \item \secthead{Performance.} No demonstrated gain; all intervals include zero.
+        \item \secthead{Complexity.} 32, 34 or 40 model inputs.
+      \end{points}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \coltext
+      \begin{points}
+        \item \secthead{Maintenance.} Ratios rely on undocumented windows.
+        \item \secthead{Uncertainty.} Effects below about $\pm0.005$ are undetectable.
+      \end{points}
+    \end{column}
+  \end{columns}
+  \par\vspace{2mm}
+  {\small\bfseries\color{navy}B and C are not shown to be inferior; their benefit is not demonstrated. Held-out data played no role in this decision.\par}
+\end{frame}
+\note{About 75 s. Read the decision aloud with the caveat. The notebook labels ``requires independent validation'' are the mechanical output of the pre-specified rule and mean ``not demonstrated''. The ratios are undefined for 0.1--3.6\% of customers. Complexity and maintenance are an additional, business-side argument for the simpler model; this is not a production-readiness claim.}
+
+%% ======================================================== 11. Held-out results ==
+\slidemeta{4}{Source: notebook \S8, \S8.1}{\evstrip{4}}{\tagval}
+\begin{frame}[t]
+  \slidehead{On held-out data the top 10\% of the ranking holds 78\% churners, versus 50\% at random}
+  \centering
+  \setlength{\fboxsep}{2mm}\setlength{\fboxrule}{0.8pt}
+  \fcolorbox{navy}{rulegrey!45}{\parbox{132mm}{\raggedright\footnotesize\bfseries
+    Model: histogram gradient boosting (19 features). Metric: \pa. Score: 0.784 (1,568 of 2,000 contacted customers churned); random expectation 0.496; lift 1.58.}}
+  \par\vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{4.6cm}\figfile{F21a_topdecile_precision.pdf}{4.5cm}\end{column}
+    \begin{column}{5.1cm}\figfile{F21b_roc_curve.pdf}{5.0cm}\end{column}
+    \begin{column}{4.1cm}
+      \raggedright\footnotesize
+      \renewcommand{\arraystretch}{1.12}
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        Recall@10\% & 0.158 \\
+        ROC AUC & 0.671 \\
+        Average precision & 0.664 \\
+        Accuracy at 0.5 & 0.617 \\
+        Always ``stays'' & 0.504 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \par\vspace{1mm}
+  \dense
+  With 2,000 contacts, even a perfect ranking could reach only about 20\% of the roughly 9,900 churners in the test set, so recall@10\% is capped by capacity. ROC AUC measures ranking (0.5 = coin flip, 1.0 = perfect), not accuracy. Results describe this extract and a random split, not future periods or the effect of outreach \cit{pedregosa2011}.
+\end{frame}
+\note{About 75 s. Be explicit that these numbers describe this extract and a random split; they are not a guarantee of business impact and not the effect of outreach. The test partition was used once, after selection.}
+
+%% ===================================== 12. Risk deciles and risk-value segments ==
+\slidemeta{5}{Source: notebook \S9.1, \S9.6, \S9.7}{}{\tagobs\,\tagval}
+\begin{frame}[t]
+  \slidehead{Observed churn rises from 22.2\% to 76.5\% across risk deciles and tracks risk, not revenue}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{6.5cm}\figfile{F22_risk_deciles.pdf}{6.4cm}\end{column}
+    \begin{column}{7.4cm}\figfile{F24_segment_churn.pdf}{7.4cm}\end{column}
+  \end{columns}
+  \par\vspace{1mm}
+  \dense
+  Segments combine the top 30\% of predicted risk (cutoff 0.571) with a training-median revenue proxy (48.19); the cutoffs are provisional. On the held-out test set the segment churn rates were 64.8\%, 67.2\%, 42.2\% and 42.8\% (same order as the validation bars). Across nine cutoff combinations, High risk / High value churn stays between 64.9\% and 69.7\%. Revenue is a proxy, not margin or lifetime value.
+\end{frame}
+\note{About 75 s. A decile is one of ten equal groups of customers ordered by predicted risk. Cutoffs are provisional and predicted risk is not treatment effectiveness. Validation shares of customers are 13.8\%, 16.2\%, 35.9\% and 34.1\% for the four segments.}
+
+%% ============================================= 13. Targeting and scenarios ==
+\slidemeta{5}{Source: notebook \S9.2--9.4}{}{\tagobs\,\tagass}
+\begin{frame}[t]
+  \slidehead{Revenue weighting changes whom we contact; campaign value rests on unmeasured assumptions}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{8.6cm}
+      \figfile{F23_targeting_strategies.pdf}{8.6cm}
+      \figcap{Validation partition, 10\% contact capacity \tagobs}
+    \end{column}
+    \begin{column}{5.3cm}
+      \coltext
+      \tagass\ \secthead{Risk-only list, held-out test: share of would-be churners prevented}
+      \par\vspace{1mm}
+      \fontsize{8.5}{10}\selectfont
+      \renewcommand{\arraystretch}{1.1}
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Prevented & 2\% & 5\% & 10\% \\
+        \midrule
+        Saves & 157 & 392 & 784 \\
+        Net units & \mn5,430 & +16,425 & +52,849 \\
+        \bottomrule
+      \end{tabular}
+      \par\vspace{1.5mm}
+      \secthead{Break-even} prevented share at 2 units per contact: risk-only 2.8\%, risk $\times$ revenue 1.4\%, random 3.9\%; at 10 units: 13.9\%, 6.9\%, 19.5\%.
+      \par\vspace{1mm}
+      Churn among contacts: 76.5\% (risk-only) vs 57.1\% (risk $\times$ revenue); only 19.4\% of customers are on both lists.
+    \end{column}
+  \end{columns}
+  \par\vspace{1mm}
+  \dense
+  \textbf{Assumptions:} 100,000 eligible customers, 10,000 contacts, 30\% contribution margin, six retained months, 2 billing units per contact, revenue proxy 51.62 billing units per month, no offer cost. These are scenario calculations, not realized or guaranteed savings.
+\end{frame}
+\note{About 90 s. The scenario shows what would have to be true (about 2.8\% of would-be churners retained to break even), not what will happen. Churners reached per list: 15.4\% of all churners for risk-only against 11.5\% for risk times revenue; monthly revenue of churners reached per contact is 39.9 against 82.8 units. The expected-saves arithmetic is applied to the held-out top 10\% list; the break-even in the notebook scenario is 2.75\%.}
+
+%% ============================================ 14. Recommendation and pilot ==
+\slidemeta{5}{Source: notebook \S9.4, \S9.7--9.9, \S10, \S11}{}{\tagass\,\tagunv}
+\begin{frame}[t]
+  \slidehead{Recommendation: rank by risk, state the objective, and test retention in a randomized pilot}
+  \centering
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \node[flow]    (a1) at (14.65,0) {\textbf{1} Score customers};
+    \node[flow]    (a2) at (51.35,0) {\textbf{2} Rank by risk};
+    \node[flow]    (a3) at (88.05,0) {\textbf{3} Choose objective\\(see slide 13)};
+    \node[flow]    (a4) at (124.75,0) {\textbf{4} Outreach offer\\(hypotheses to test)};
+    \node[flowacc] (b1) at (14.65,-15.5) {\textbf{5} Randomized pilot\\with no-contact arm};
+    \node[flowacc] (b2) at (51.35,-15.5) {\textbf{6} Compare retention\\with break-even};
+    \node[flowdark](b3) at (88.05,-15.5) {\textbf{7} Scale or stop};
+    \node[unvstyle] at (115.5,-12.5) {UNVERIFIED};
+    \node[font=\fontsize{8.5}{10}\selectfont, text=slate, align=left, anchor=north west, text width=31mm]
+      at (108.5,-14.8) {measured retention effect: not yet known};
+    \draw[arrow] (a1)--(a2);  \draw[arrow] (a2)--(a3);  \draw[arrow] (a3)--(a4);
+    \draw[arrow] (b1)--(b2);  \draw[arrow] (b2)--(b3);
+    \draw[arrow] (a4.south) -- ++(0,-2.5mm) -| (b1.north);
+  \end{tikzpicture}
+  \par\vspace{1.5mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \coltext
+      \secthead{Pilot.} Arms: risk-only, risk $\times$ revenue and, optionally, High risk / High value only, each with a no-contact control. Customers per arm to detect an absolute churn reduction in High risk / High value \tagass\ \cit{fleiss2003}:
+      \par\vspace{1mm}
+      \renewcommand{\arraystretch}{1.1}
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Reduction & 2 points & 3 points & 5 points \\
+        \midrule
+        Customers per arm & 8,785 & 3,932 & 1,434 \\
+        \bottomrule
+      \end{tabular}
+      \par\vspace{0.5mm}{\fontsize{8}{9}\selectfont\color{slate}5\% significance, 80\% power; planning arithmetic.\par}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \coltext
+      \secthead{Before deployment.} Confirm the observation date, feature windows, the meaning of \texttt{change\_mou}, missing-record handling and representativeness.
+      \par\vspace{1mm}
+      \secthead{Limitations.} Random, not chronological, split; unverified feature timing; no fairness audit (23 sensitive columns excluded; proxy effects possible); one illustrative US market series; assumed scenario inputs.
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{About 90 s. The playbook offers in the notebook (section 9.8) are hypotheses to test. A single high-risk segment can only detect large effects, so size the pilot as shown. End with the ask: approve the pilot design and confirm the data questions with Company A. Predicted risk is not treatment effectiveness.}
+
+%% ================================================================ 15. References ==
+\slidemeta{0}{}{}{}
+\begin{frame}[t]
+  \slidehead{References}
+  \fontsize{8}{9.6}\selectfont
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \raggedright
+      [1] Company A. \textit{Dataset Overview}. GCI World 2026 course material (supplied file).\par\vspace{1mm}
+      [2] U.S. Bureau of Labor Statistics. CPI-U, wireless telephone services, U.S. city average, not seasonally adjusted, series CUUR0000SEED03. \url{https://data.bls.gov/timeseries/CUUR0000SEED03}; BLS Public Data API, \url{https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0000SEED03} (2016--2023) and \url{https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SEED03} (2024--2026). Accessed 2026-11-27.\par\vspace{1mm}
+      [3] Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. \textit{Journal of Machine Learning Research}, 12, 2825--2830.\par\vspace{1mm}
+      [4] scikit-learn documentation, \texttt{HistGradientBoostingClassifier}. \url{https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingClassifier.html}. Accessed 2026-11-27.
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \raggedright
+      [5] Efron, B., \& Tibshirani, R. J. (1993). \textit{An Introduction to the Bootstrap}. Chapman \& Hall.\par\vspace{1mm}
+      [6] Nadeau, C., \& Bengio, Y. (2003). Inference for the generalization error. \textit{Machine Learning}, 52(3), 239--281. \url{https://doi.org/10.1023/A:1024068626366}\par\vspace{1mm}
+      [7] Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. \textit{Journal of the American Statistical Association}, 22(158), 209--212.\par\vspace{1mm}
+      [8] Fleiss, J. L., Levin, B., \& Paik, M. C. (2003). \textit{Statistical Methods for Rates and Proportions} (3rd ed.). Wiley.\par\vspace{1mm}
+      [9] AI assistance (GitHub Copilot in VS Code): chat history URL \placeholder{CHAT-HISTORY URL: to be supplied by the author}.\par\vspace{1.5mm}
+      {\color{slate}Figures and tables are the author's own analysis in the accompanying notebook; no external figures were reused.}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{Not presented; leave on screen during questions.}
+
+\end{document}
