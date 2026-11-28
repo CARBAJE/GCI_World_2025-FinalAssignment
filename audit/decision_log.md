@@ -189,3 +189,14 @@ Preserve earlier entries. Add the date, decision, concise rationale, evidence, a
 - **Placeholders (not invented):** author name, Omnicampus account name, AI chat-history URL.
 - **Remaining risks:** layout never rendered; references [2], [6], [7] and the Dataset Overview wording need verification; market analysis is a single US BLS series; feature timing, observation date, representativeness unverified; no fairness audit.
 - **Evidence:** `presentation/README.md` (static validation results); `validation_report.md` (2026-11-27 Beamer source entry); `project_state.md`.
+
+## 2026-11-28 - Beamer layout QA and compilation fixes (P4)
+
+- **Decision:** Resolve all vertical/horizontal overflow, table justification, and footer-collision defects in `presentation/main.tex` through structural Beamer layout adjustments while preserving all analytical numbers, citations, evidence tags, 15-slide count, 16:9 palette, and 8 pt minimum font floor. Compile the verified output to `presentation/build/main.pdf`.
+- **Key layout changes and rationale:**
+  - Header/footer geometry: switched `\slidehead` from a fixed `11.5mm` `\parbox` and paragraph-mode `\rule` to a natural-height `13.5pt/15pt` title block with `\nointerlineskip\hbox{\rule...}` and a conditional evidence-tag row (omitted on Slide 15), plus a `6.4mm` single-line footer with a `49mm` source column. Recovers ~8–14 mm of usable vertical space per slide without shrinking content below 8 pt.
+  - Figure height constraints: extended `\figfile` to pass `height=\figmaxh,keepaspectratio` (preserving `width=#2` compatibility with `static_checks.py`) and set slide-specific `\figmaxh` caps on Slides 3, 5, 6, 8, 9, 11, 12, and 13 (`33mm`–`46mm`).
+  - TikZ and column hygiene: tightened TikZ vertical node height (`8.8mm`) and row offsets (`-12.5mm`/`-11.8mm`), wrapped diagrams on Slides 2, 4, 7, and 14 in `\resizebox`, fixed Slide 14's `UNVERIFIED` callout line break, and ensured explicit `[T]` column gutters totaling `<= 0.97\textwidth`.
+  - Tables and references: replaced justified narrow `p{...}` columns on Slides 8 and 10 with clean `lrr` / `clrlp{46mm}` (`\raggedright` + `\tabularnewline`) layouts inside `\resizebox` where needed; removed unintended `\resizebox` upscaling on Slides 13–14 tables; applied `\urlstyle{same}` on Slide 15 so long URLs wrap cleanly in proportional sans-serif.
+- **Evidence:** `presentation/build/main.log` (zero `Overfull`/`Underfull`/warning/error messages), `presentation/build/qa_before/` vs `presentation/build/qa_after/` (all 15 slides visually inspected), `presentation/static_checks.py` (all hard checks passed), and `audit/validation_report.md` (2026-11-28 entry).
+- **Limits:** Pre-fix `presentation/main.pdf` remains untouched in `presentation/`; P5 placeholders (author name, Omnicampus account, AI chat-history URL) remain unresolved pending user input.
